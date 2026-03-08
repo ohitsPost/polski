@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Polski 🇵🇱" />
+  <title>Polski 🇵🇱 — Learn Polish</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <script src="https://js.puter.com/v2/"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    body{margin:0;padding:0;background:#0f0818;font-family:'Lato',sans-serif;overscroll-behavior:none;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.55}}
+    button{font-family:'Lato',sans-serif;}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const lessons = [
+  { id:1,week:1,title:"First Impressions",emoji:"🤝",color:"#a8d8ea",tag:"ESSENTIAL",description:"Nail the moment you walk through the door",words:[
+    {polish:"Dzień dobry",english:"Good day / Hello (formal)",pronunciation:"jen DOH-bry",tip:"Use this over 'Cześć' with her parents — it shows respect"},
+    {polish:"Miło mi pana poznać",english:"Nice to meet you (sir)",pronunciation:"MEE-woh mee PAH-na POZ-nach",tip:"Use 'pana' for men, 'panią' for women"},
+    {polish:"Dziękuję za zaproszenie",english:"Thank you for the invitation",pronunciation:"jen-KOO-yeh za za-proh-SHEH-nyeh",tip:"Say this right when you arrive — instant brownie points"},
+    {polish:"Słyszałem o was dużo dobrego",english:"I've heard so many good things about you",pronunciation:"swih-SHAW-em oh vas DOO-zhoh doh-BREH-goh",tip:"They will love this"},
+    {polish:"Cieszę się, że w końcu was poznaję",english:"I'm so glad to finally meet you",pronunciation:"CHEH-sheh sheh zheh v KON-tsu vas poz-NAH-yeh",tip:"Heartfelt and genuine"},
+    {polish:"To dla was",english:"This is for you",pronunciation:"toh dla vas",tip:"Say when handing over a gift or bottle of wine"},
+  ]},
+  { id:2,week:1,title:"Polite Pleasantries",emoji:"😊",color:"#f9c784",tag:"ESSENTIAL",description:"The phrases you'll use every 10 minutes",words:[
+    {polish:"Jak się pan miewa?",english:"How are you? (formal, to a man)",pronunciation:"yak sheh pan MYEH-va",tip:"Formal version — use with her dad and uncles"},
+    {polish:"Proszę",english:"Please / Here you go / You're welcome",pronunciation:"PROH-sheh",tip:"Super versatile — use it constantly"},
+    {polish:"Dziękuję bardzo",english:"Thank you very much",pronunciation:"jen-KOO-yeh BAR-dzo",tip:"Add 'bardzo' to really mean it"},
+    {polish:"Przepraszam",english:"Excuse me / I'm sorry",pronunciation:"psheh-PRAH-sham",tip:"Handy every time you're unsure what's happening"},
+    {polish:"Nie rozumiem",english:"I don't understand",pronunciation:"nyeh roz-OO-myem",tip:"Say it with a smile — they'll appreciate the honesty"},
+    {polish:"Czy może pan powtórzyć?",english:"Could you repeat that?",pronunciation:"chih MOH-zheh pan pov-TOO-zhich",tip:"Much better than just nodding along"},
+    {polish:"Mówię trochę po polsku",english:"I speak a little Polish",pronunciation:"MOO-vyeh TROH-heh poh POL-skoo",tip:"They will be charmed that you tried at all"},
+  ]},
+  { id:3,week:1,title:"Numbers 1–20",emoji:"🔢",color:"#c9f0d0",tag:"FOUNDATION",description:"Useful for ages, times, addresses and more",words:[
+    {polish:"Jeden",english:"One",pronunciation:"YEH-den",tip:"Changes form depending on context — just learn this for now"},
+    {polish:"Dwa",english:"Two",pronunciation:"dvah",tip:""},
+    {polish:"Trzy",english:"Three",pronunciation:"tshih",tip:""},
+    {polish:"Cztery",english:"Four",pronunciation:"CHTE-ry",tip:""},
+    {polish:"Pięć",english:"Five",pronunciation:"pyench",tip:""},
+    {polish:"Sześć",english:"Six",pronunciation:"sheshch",tip:""},
+    {polish:"Siedem",english:"Seven",pronunciation:"SHEH-dem",tip:""},
+    {polish:"Osiem",english:"Eight",pronunciation:"OH-shem",tip:""},
+    {polish:"Dziewięć",english:"Nine",pronunciation:"jeh-VYENCH",tip:""},
+    {polish:"Dziesięć",english:"Ten",pronunciation:"jeh-SHENCH",tip:""},
+    {polish:"Jedenaście",english:"Eleven",pronunciation:"ye-de-NASH-cheh",tip:""},
+    {polish:"Dwanaście",english:"Twelve",pronunciation:"dva-NASH-cheh",tip:""},
+    {polish:"Dwadzieścia",english:"Twenty",pronunciation:"dva-JESH-cha",tip:"Great for giving your age"},
+  ]},
+  { id:4,week:1,title:"Yes, No & Basic Answers",emoji:"💬",color:"#ffe5b4",tag:"FOUNDATION",description:"The building blocks of every conversation",words:[
+    {polish:"Tak",english:"Yes",pronunciation:"tahk",tip:"Short and confident"},
+    {polish:"Nie",english:"No",pronunciation:"nyeh",tip:"Also means 'not' — very common word"},
+    {polish:"Może",english:"Maybe / Perhaps",pronunciation:"MOH-zheh",tip:"A polite way to dodge a question you don't understand!"},
+    {polish:"Dobrze",english:"Good / OK / Alright",pronunciation:"DOH-bzheh",tip:"You'll hear and say this constantly"},
+    {polish:"Oczywiście",english:"Of course",pronunciation:"oh-chih-VISH-cheh",tip:"Sounds very polished and confident"},
+    {polish:"Nie wiem",english:"I don't know",pronunciation:"nyeh vyem",tip:"Honest and simple"},
+    {polish:"Rozumiem",english:"I understand",pronunciation:"roz-OO-myem",tip:"Nod and say this when something clicks"},
+    {polish:"Naprawdę?",english:"Really? / Is that so?",pronunciation:"na-PRAV-deh",tip:"Great reaction word to show you're engaged"},
+  ]},
+  { id:5,week:2,title:"Family Members",emoji:"👨‍👩‍👧",color:"#ffd6a5",tag:"HIGH PRIORITY",description:"Know who's who in the room",words:[
+    {polish:"Mama / Matka",english:"Mum / Mother",pronunciation:"MAH-ma / MAT-ka",tip:"'Mama' is warm and casual, 'matka' is more formal"},
+    {polish:"Tata / Ojciec",english:"Dad / Father",pronunciation:"TAH-ta / OY-chets",tip:"'Tata' is what she calls him — use it to feel natural"},
+    {polish:"Siostra",english:"Sister",pronunciation:"SHOH-stra",tip:""},
+    {polish:"Brat",english:"Brother",pronunciation:"braht",tip:""},
+    {polish:"Babcia",english:"Grandmother",pronunciation:"BAB-cha",tip:"If she's there, impress her — she's the real boss 😄"},
+    {polish:"Dziadek",english:"Grandfather",pronunciation:"JA-dek",tip:""},
+    {polish:"Wujek",english:"Uncle",pronunciation:"VOO-yek",tip:""},
+    {polish:"Ciocia",english:"Aunt",pronunciation:"CHOH-cha",tip:""},
+    {polish:"Kuzyni",english:"Cousins",pronunciation:"koo-ZIH-nee",tip:"Polish families tend to be large and close-knit"},
+  ]},
+  { id:6,week:2,title:"Talking About Her",emoji:"❤️",color:"#f4a7b9",tag:"HIGH PRIORITY",description:"Tell her family how much she means to you",words:[
+    {polish:"Bardzo ją kocham",english:"I love her very much",pronunciation:"BAR-dzo yom KOH-ham",tip:"Look her parents in the eye when you say this"},
+    {polish:"Sprawia, że jestem lepszym człowiekiem",english:"She makes me a better person",pronunciation:"SPRAV-ya zheh YES-tem LEP-shim chwo-VYEH-kem",tip:"This one might make her mum cry (in a good way)"},
+    {polish:"Dbam o nią",english:"I take care of her",pronunciation:"dbam oh nyom",tip:"Short but powerful"},
+    {polish:"Jest moim szczęściem",english:"She is my happiness",pronunciation:"yest MOH-im shchen-SHCHEM",tip:"Poetic and heartfelt"},
+    {polish:"Jestem zaszczycony, że ją znam",english:"I am honoured to know her",pronunciation:"YES-tem zash-chih-TSO-ny zheh yom znam",tip:"Formal and deeply touching"},
+    {polish:"Jesteśmy razem od",english:"We have been together since",pronunciation:"yes-TESH-my RAH-zem od",tip:"Follow with the year"},
+    {polish:"Mamy wspólne plany",english:"We have plans together",pronunciation:"MAH-my VSPOHL-neh PLAH-ny",tip:"Reassures parents you're serious"},
+  ]},
+  { id:7,week:2,title:"Describing People",emoji:"🧑",color:"#d4f0f0",tag:"GOOD TO KNOW",description:"Compliment family members naturally",words:[
+    {polish:"Miły / Miła",english:"Kind / Nice (m/f)",pronunciation:"MEE-wy / MEE-wa",tip:"Use for her parents: 'Jest bardzo miły'"},
+    {polish:"Mądry / Mądra",english:"Smart / Wise (m/f)",pronunciation:"MOWN-dry / MOWN-dra",tip:"Great for grandparents or older relatives"},
+    {polish:"Śmieszny / Śmieszna",english:"Funny (m/f)",pronunciation:"SHMYESH-ny / SHMYESH-na",tip:"If someone cracks a joke — react with this!"},
+    {polish:"Młody / Młoda",english:"Young (m/f)",pronunciation:"MWO-dy / MWO-da",tip:"Telling a parent they look young = instant win"},
+    {polish:"Piękna rodzina",english:"Beautiful family",pronunciation:"PYEN-kna ro-JEE-na",tip:"Say this genuinely — it lands every time"},
+    {polish:"Podobny do córki",english:"Similar to your daughter",pronunciation:"poh-DOB-ny doh TSOOR-kee",tip:"Tell her mum she looks like her daughter 😊"},
+  ]},
+  { id:8,week:2,title:"Talking About Yourself",emoji:"🙋",color:"#e2d9f3",tag:"HIGH PRIORITY",description:"They will ask about you — be ready",words:[
+    {polish:"Jestem z Anglii",english:"I am from England",pronunciation:"YES-tem z ANG-lee",tip:"Replace 'Anglii' with your country if needed"},
+    {polish:"Mieszkam w",english:"I live in",pronunciation:"MYESH-kam v",tip:"Follow with your city name"},
+    {polish:"Pracuję jako",english:"I work as",pronunciation:"pra-TSOO-yeh YA-koh",tip:"Follow with your job — they will ask"},
+    {polish:"Mam lat",english:"I am ... years old",pronunciation:"mam laht",tip:"Say the number first, e.g. 'Mam trzydzieści lat'"},
+    {polish:"Uczę się polskiego dla niej",english:"I'm learning Polish for her",pronunciation:"OO-cheh sheh pol-SKYE-goh dla nyey",tip:"The most romantic thing you can say in this context"},
+    {polish:"Mam nadzieję, że będziemy przyjaciółmi",english:"I hope we will be friends",pronunciation:"mam na-JEH-yeh zheh ben-JEH-my pshih-ya-CHOOW-mee",tip:"Genuine and warm — say it to her siblings"},
+  ]},
+  { id:9,week:3,title:"At the Dinner Table",emoji:"🍽️",color:"#b5ead7",tag:"ESSENTIAL",description:"Polish families show love through food — be ready",words:[
+    {polish:"Smacznego!",english:"Enjoy your meal!",pronunciation:"smach-NEH-goh",tip:"Say this before everyone starts eating"},
+    {polish:"To jest pyszne!",english:"This is delicious!",pronunciation:"toh yest PISH-neh",tip:"Say this after every dish — you will be offered more"},
+    {polish:"Poproszę jeszcze trochę",english:"I'd like a little more, please",pronunciation:"poh-PROH-sheh YESH-cheh TROH-heh",tip:"Accepting seconds is a huge compliment to the cook"},
+    {polish:"Dziękuję, jestem już najedzony",english:"Thank you, I'm already full",pronunciation:"jen-KOO-yeh YES-tem yoosh na-ye-DOH-ny",tip:"You WILL need this — Polish hospitality is relentless 😄"},
+    {polish:"Czy mogę pomóc?",english:"Can I help?",pronunciation:"chih MOH-geh poh-MOOTS",tip:"Offer to help clear up or in the kitchen — big points"},
+    {polish:"Kto gotował? Było wyśmienite!",english:"Who cooked? It was wonderful!",pronunciation:"ktoh goh-TOH-vaw? BIH-woh vish-myeh-NEE-teh",tip:"A guaranteed smile from whoever cooked"},
+  ]},
+  { id:10,week:3,title:"Polish Food & Drink",emoji:"🥟",color:"#fce4ec",tag:"GOOD TO KNOW",description:"Know what you're eating and how to ask for it",words:[
+    {polish:"Pierogi",english:"Polish dumplings",pronunciation:"pye-ROH-gee",tip:"The national dish — always say you love them"},
+    {polish:"Bigos",english:"Hunter's stew (cabbage & meat)",pronunciation:"BEE-gos",tip:"Grandma's bigos is always the best, apparently"},
+    {polish:"Żurek",english:"Sour rye soup",pronunciation:"ZHOO-rek",tip:"A classic — try it even if it sounds odd"},
+    {polish:"Kiełbasa",english:"Polish sausage",pronunciation:"kyew-BAH-sa",tip:"A staple at any family gathering"},
+    {polish:"Herbata",english:"Tea",pronunciation:"her-BAH-ta",tip:"You will be offered this constantly"},
+    {polish:"Kawa",english:"Coffee",pronunciation:"KAH-va",tip:""},
+    {polish:"Piwo",english:"Beer",pronunciation:"PYE-vo",tip:"Her dad may offer you one — it's a good sign!"},
+    {polish:"Na zdrowie!",english:"Cheers! / To your health!",pronunciation:"na ZDROV-yeh",tip:"Always say this when clinking glasses"},
+  ]},
+  { id:11,week:3,title:"Weather & Small Talk",emoji:"☀️",color:"#fff9c4",tag:"GOOD TO KNOW",description:"Fill silences like a natural",words:[
+    {polish:"Jaka piękna pogoda!",english:"What beautiful weather!",pronunciation:"YA-ka PYEN-kna poh-GOH-da",tip:"Works in spring — May in Poland can be lovely"},
+    {polish:"Czy często pada deszcz?",english:"Does it rain often here?",pronunciation:"chih CHEN-stoh PAH-da deshch",tip:"Shows genuine curiosity about their country"},
+    {polish:"W Anglii jest zimniej",english:"It's colder in England",pronunciation:"v ANG-lee yest ZHIM-nyey",tip:"Polish people love talking about weather"},
+    {polish:"Lubię Polskę",english:"I like Poland",pronunciation:"LOO-byeh POL-skeh",tip:"Simple but powerful — say it early"},
+    {polish:"Polska jest bardzo piękna",english:"Poland is very beautiful",pronunciation:"POL-ska yest BAR-dzo PYEN-kna",tip:"They are proud of their country — acknowledge it"},
+    {polish:"Chciałbym wrócić",english:"I would like to come back",pronunciation:"hchauw-bim VROO-chich",tip:"Say this near the end of the visit — it means everything"},
+  ]},
+  { id:12,week:3,title:"Complimenting the Home",emoji:"🏡",color:"#dab6fc",tag:"GOOD TO KNOW",description:"Polish people take great pride in their homes",words:[
+    {polish:"Macie piękny dom",english:"You have a beautiful home",pronunciation:"MAH-cheh PYEN-kny dom",tip:"Notice something specific to compliment"},
+    {polish:"Czuję się jak w domu",english:"I feel at home here",pronunciation:"CHOO-yeh sheh yak v DOH-moo",tip:"The highest compliment for a Polish host"},
+    {polish:"Dziękuję za gościnność",english:"Thank you for your hospitality",pronunciation:"jen-KOO-yeh za gosh-cheen-NOSHCH",tip:"Say this when leaving — they'll remember it forever"},
+    {polish:"Bardzo ładnie tu urządziliście",english:"You've decorated beautifully",pronunciation:"BAR-dzo WAD-nyeh too oo-zhon-JEE-lish-cheh",tip:"A specific compliment always lands better than a general one"},
+    {polish:"Ogród jest przepiękny",english:"The garden is stunning",pronunciation:"OH-grood yest psheh-PYEN-kny",tip:"If there's a garden, always compliment it"},
+  ]},
+  { id:13,week:4,title:"Getting Around Poland",emoji:"🗺️",color:"#b2dfdb",tag:"PRACTICAL",description:"Navigate the city and countryside",words:[
+    {polish:"Gdzie jest...?",english:"Where is...?",pronunciation:"gdjeh yest",tip:"One of the most useful phrases you'll ever learn"},
+    {polish:"Jak dojechać do...?",english:"How do I get to...?",pronunciation:"yak doh-YEH-hach doh",tip:"For asking directions to specific places"},
+    {polish:"W lewo",english:"To the left",pronunciation:"v LEH-voh",tip:""},
+    {polish:"W prawo",english:"To the right",pronunciation:"v PRAH-voh",tip:""},
+    {polish:"Prosto",english:"Straight ahead",pronunciation:"PROH-stoh",tip:""},
+    {polish:"Blisko",english:"Near / Close",pronunciation:"BLEE-skoh",tip:""},
+    {polish:"Daleko",english:"Far",pronunciation:"da-LEH-koh",tip:""},
+    {polish:"Dworzec kolejowy",english:"Train station",pronunciation:"DVOH-zhets ko-leh-YOH-vy",tip:""},
+    {polish:"Lotnisko",english:"Airport",pronunciation:"lot-NEES-koh",tip:"Useful for your arrival and departure"},
+  ]},
+  { id:14,week:4,title:"Shopping & Money",emoji:"🛍️",color:"#ffe0b2",tag:"PRACTICAL",description:"Buy gifts, pay bills, navigate shops",words:[
+    {polish:"Ile to kosztuje?",english:"How much does this cost?",pronunciation:"EE-leh toh kosh-TOO-yeh",tip:"Essential for markets and small shops"},
+    {polish:"Poproszę to",english:"I'll take this please",pronunciation:"poh-PROH-sheh toh",tip:"Point and say this — works everywhere"},
+    {polish:"Czy mogę zapłacić kartą?",english:"Can I pay by card?",pronunciation:"chih MOH-geh za-PWAH-chich KAR-tom",tip:"Poland is very card-friendly now"},
+    {polish:"Rachunek, proszę",english:"The bill, please",pronunciation:"ra-HOO-nek PROH-sheh",tip:"In restaurants — try to pay before her dad does!"},
+    {polish:"Za drogie",english:"Too expensive",pronunciation:"za DROH-gyeh",tip:""},
+    {polish:"Szukam prezentu",english:"I'm looking for a gift",pronunciation:"SHOO-kam pre-ZEN-too",tip:"Buying something for her family? This phrase helps"},
+  ]},
+  { id:15,week:4,title:"Days, Times & Dates",emoji:"📅",color:"#e1f5fe",tag:"FOUNDATION",description:"Talk about when things happen",words:[
+    {polish:"Dzisiaj",english:"Today",pronunciation:"JEE-shay",tip:""},
+    {polish:"Jutro",english:"Tomorrow",pronunciation:"YOO-troh",tip:""},
+    {polish:"Wczoraj",english:"Yesterday",pronunciation:"VCHO-ray",tip:""},
+    {polish:"Rano",english:"Morning",pronunciation:"RAH-noh",tip:""},
+    {polish:"Wieczór",english:"Evening",pronunciation:"VYEH-choor",tip:""},
+    {polish:"Która godzina?",english:"What time is it?",pronunciation:"KTOO-ra goh-JEE-na",tip:"Useful all day every day"},
+    {polish:"Poniedziałek",english:"Monday",pronunciation:"poh-nyeh-JA-wek",tip:""},
+    {polish:"Piątek",english:"Friday",pronunciation:"PYON-tek",tip:"End of the week — everyone knows this feeling"},
+    {polish:"Weekend",english:"Weekend",pronunciation:"VEE-kend",tip:"Same word! Polish borrows this from English"},
+  ]},
+  { id:16,week:5,title:"Hobbies & Interests",emoji:"⚽",color:"#f0f4c3",tag:"GOOD TO KNOW",description:"Bond over shared interests",words:[
+    {polish:"Lubię piłkę nożną",english:"I like football",pronunciation:"LOO-byeh PEEW-keh NOZH-nom",tip:"Poland loves football — this will start a conversation"},
+    {polish:"Interesuję się historią",english:"I'm interested in history",pronunciation:"een-teh-reh-SOO-yeh sheh hees-TOH-ryom",tip:"Poland has deep, rich history — they'll love to share it"},
+    {polish:"Czy pan lubi muzykę?",english:"Do you like music?",pronunciation:"chih pan LOO-bee moo-ZIH-keh",tip:"Ask her dad — great conversation starter"},
+    {polish:"Gram na gitarze",english:"I play the guitar",pronunciation:"gram na gee-TAH-zheh",tip:"Replace with your instrument if different"},
+    {polish:"Chodzę na siłownię",english:"I go to the gym",pronunciation:"HOH-jeh na see-WOV-nyeh",tip:"Shows you take care of yourself — parents notice"},
+    {polish:"Czytam dużo",english:"I read a lot",pronunciation:"CHIH-tam DOO-zhoh",tip:"Shows intellectual curiosity"},
+    {polish:"Lubię podróże",english:"I love travelling",pronunciation:"LOO-byeh pod-ROO-zheh",tip:"Explain that's why you came to Poland!"},
+  ]},
+  { id:17,week:5,title:"Polish Culture & Traditions",emoji:"🎭",color:"#fce4ec",tag:"GOOD TO KNOW",description:"Show respect for where she comes from",words:[
+    {polish:"Znam trochę polską kulturę",english:"I know a little about Polish culture",pronunciation:"znam TROH-heh POL-skom kool-TOO-reh",tip:"Showing awareness of their culture is deeply respectful"},
+    {polish:"Polska historia jest fascynująca",english:"Polish history is fascinating",pronunciation:"POL-ska hees-TOH-rya yest fas-tsih-NOO-yon-tsa",tip:"They are very proud of their history — engage with it"},
+    {polish:"Wielkanoc",english:"Easter",pronunciation:"vyel-KAH-nots",tip:"Major Polish holiday — families gather just like Christmas"},
+    {polish:"Boże Narodzenie",english:"Christmas",pronunciation:"BOH-zheh na-roh-JEH-nyeh",tip:"If you're welcomed back for Christmas — you've made it"},
+    {polish:"Tradycja rodzinna",english:"Family tradition",pronunciation:"tra-DIH-tsya ro-JEE-na",tip:"Ask about their traditions — shows genuine interest"},
+    {polish:"Szanuję waszą kulturę",english:"I respect your culture",pronunciation:"sha-NOO-yeh VAH-shom kool-TOO-reh",tip:"Say this sincerely — it's everything"},
+  ]},
+  { id:18,week:5,title:"Emotions & Feelings",emoji:"💛",color:"#fff3e0",tag:"GOOD TO KNOW",description:"Express yourself beyond just facts",words:[
+    {polish:"Jestem szczęśliwy",english:"I am happy",pronunciation:"YES-tem shchen-SHLEE-vy",tip:"Say this genuinely when the moment feels right"},
+    {polish:"Jestem podekscytowany",english:"I am excited",pronunciation:"YES-tem poh-dek-stsih-TOH-va-ny",tip:"About meeting them, about visiting Poland"},
+    {polish:"Jestem trochę zdenerwowany",english:"I am a little nervous",pronunciation:"YES-tem TROH-heh zde-ner-VOH-va-ny",tip:"Being honest about nerves is endearing and human"},
+    {polish:"To było niesamowite",english:"That was amazing",pronunciation:"toh BIH-woh nyeh-sa-MOH-vee-teh",tip:"After any experience — a meal, a tour, a story"},
+    {polish:"Jestem wzruszony",english:"I am moved / touched",pronunciation:"YES-tem vzroo-SHOH-ny",tip:"For deeply emotional moments — use sparingly but meaningfully"},
+    {polish:"Czuję się tu dobrze",english:"I feel good here",pronunciation:"CHOO-yeh sheh too DOH-bzheh",tip:"Tell them you feel comfortable in their home"},
+  ]},
+  { id:19,week:6,title:"Saying Goodbye",emoji:"👋",color:"#ffd6a5",tag:"ESSENTIAL",description:"Leave a lasting impression on the way out",words:[
+    {polish:"Bardzo dziękuję za wszystko",english:"Thank you very much for everything",pronunciation:"BAR-dzo jen-KOO-yeh za VSHIS-tkoh",tip:"Say this looking each person in the eye"},
+    {polish:"Mam nadzieję, że spotkamy się znowu",english:"I hope we meet again soon",pronunciation:"mam na-JEH-yeh zheh spoh-TAH-my sheh ZNOH-voo",tip:"Shows you genuinely want a relationship with them"},
+    {polish:"Do widzenia",english:"Goodbye (formal)",pronunciation:"doh vee-DZEN-ya",tip:"Use this over 'Cześć' with elders"},
+    {polish:"Było mi bardzo miło",english:"It was very nice to meet you",pronunciation:"BIH-woh mee BAR-dzo MEE-woh",tip:"Warm and genuine closing"},
+    {polish:"Do zobaczenia!",english:"See you again!",pronunciation:"doh zo-ba-CHEN-ya",tip:"Optimistic — implies there will be a next time"},
+    {polish:"Proszę przyjeżdżać do nas",english:"Please come visit us",pronunciation:"PROH-sheh pshih-yezh-JACH doh nas",tip:"Invite them to visit you — shows this is a two-way relationship"},
+  ]},
+  { id:20,week:6,title:"Emergency Phrases",emoji:"🆘",color:"#ffb3b3",tag:"JUST IN CASE",description:"For the moments when things go sideways",words:[
+    {polish:"Czy mówi pan po angielsku?",english:"Do you speak English?",pronunciation:"chih MOO-vee pan poh an-GYEL-skoo",tip:"A polite way to ask without giving up"},
+    {polish:"Nie mówię dobrze po polsku",english:"I don't speak Polish well",pronunciation:"nyeh MOO-vyeh DOH-bzheh poh POL-skoo",tip:"Sets expectations, but showing effort still matters"},
+    {polish:"Przepraszam za mój polski",english:"Sorry for my Polish",pronunciation:"psheh-PRAH-sham za mooy POL-skee",tip:"Self-deprecating humour — they'll appreciate it"},
+    {polish:"Uczę się polskiego",english:"I am learning Polish",pronunciation:"OO-cheh sheh pol-SKYE-goh",tip:"The fact you're learning at all is the whole point"},
+    {polish:"Potrzebuję pomocy",english:"I need help",pronunciation:"poh-tsheh-BOO-yeh poh-MOH-tsih",tip:"For genuine emergencies"},
+    {polish:"Gdzie jest toaleta?",english:"Where is the toilet?",pronunciation:"gdjeh yest toh-ah-LEH-ta",tip:"You will definitely need this one 😄"},
+  ]},
+];
+
+const GOAL_DATE = new Date("2026-05-14T00:00:00");
+const START_DATE = new Date("2026-03-07T00:00:00");
+const TOTAL_DAYS = Math.ceil((GOAL_DATE - START_DATE) / (1000*60*60*24));
+function getDaysLeft() { return Math.max(0, Math.ceil((GOAL_DATE - new Date()) / (1000*60*60*24))); }
+
+const TAG_COLORS = {
+  "ESSENTIAL":{"bg":"#2d1b2e","text":"#fff"},
+  "HIGH PRIORITY":{"bg":"#e07090","text":"#fff"},
+  "FOUNDATION":{"bg":"#5b8dd9","text":"#fff"},
+  "PRACTICAL":{"bg":"#4caf8a","text":"#fff"},
+  "GOOD TO KNOW":{"bg":"#7bb8d4","text":"#fff"},
+  "JUST IN CASE":{"bg":"#e09060","text":"#fff"},
+};
+
+const MALE_VOICE_ID = "VR6AewLTigWG4xSOukaG";
+const EL_MODEL = "eleven_multilingual_v2";
+
+function useSpeech() {
+  const [speaking, setSpeaking] = useState(false);
+  const [ready, setReady] = useState(false);
+  const activeRef = { current: null };
+
+  useEffect(() => {
+    if (window.puter?.ai) { setReady(true); return; }
+    const check = setInterval(() => { if (window.puter?.ai) { setReady(true); clearInterval(check); } }, 300);
+    setTimeout(() => { clearInterval(check); setReady(true); }, 4000);
+    return () => clearInterval(check);
+  }, []);
+
+  const speak = useCallback(async (text, onDone) => {
+    if (activeRef.current) { try { activeRef.current.pause(); } catch(e){} activeRef.current = null; }
+    if (!window.puter?.ai?.txt2speech) {
+      if (!window.speechSynthesis) { onDone?.(); return; }
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = "pl-PL"; utt.rate = 0.82; utt.pitch = 0.7;
+      utt.onstart = () => setSpeaking(true);
+      utt.onend = () => { setSpeaking(false); onDone?.(); };
+      utt.onerror = () => { setSpeaking(false); onDone?.(); };
+      window.speechSynthesis.speak(utt);
+      return;
+    }
+    try {
+      setSpeaking(true);
+      const audio = await window.puter.ai.txt2speech(text, { provider:"elevenlabs", voice:MALE_VOICE_ID, model:EL_MODEL });
+      activeRef.current = audio;
+      audio.onended = () => { setSpeaking(false); activeRef.current = null; onDone?.(); };
+      audio.onerror = () => { setSpeaking(false); activeRef.current = null; onDone?.(); };
+      audio.play();
+    } catch(err) { setSpeaking(false); onDone?.(); }
+  }, [ready]);
+
+  const stop = useCallback(() => {
+    if (activeRef.current) { try { activeRef.current.pause(); } catch(e){} activeRef.current = null; }
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }, []);
+
+  return { speak, stop, speaking, supported:true, ready };
+}
+
+function SpeakBtn({ text, speech, size="md" }) {
+  const [active, setActive] = useState(false);
+  function handleClick(e) {
+    e.stopPropagation();
+    if (active) { speech.stop(); setActive(false); return; }
+    setActive(true);
+    speech.speak(text, () => setActive(false));
+  }
+  const sz = size==="lg" ? {w:52,h:52,font:22} : size==="sm" ? {w:28,h:28,font:13} : {w:38,h:38,font:17};
+  return (
+    <button onClick={handleClick} style={{width:sz.w,height:sz.h,borderRadius:50,flexShrink:0,
+      border:active?"2px solid #f9a8c0":"1.5px solid rgba(255,255,255,0.2)",
+      background:active?"linear-gradient(135deg,#f9a8c0,#e07090)":"rgba(255,255,255,0.09)",
+      cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",transition:"all 0.2s",
+      boxShadow:active?"0 0 0 5px rgba(249,168,192,0.2)":"none"}}>
+      <span style={{fontSize:sz.font,lineHeight:1}}>{active?"⏹":"🔊"}</span>
+    </button>
+  );
+}
+
+function FlashCard({ word, onNext, onPrev, index, total, speech }) {
+  const [flipped, setFlipped] = useState(false);
+  const [autoPlayed, setAutoPlayed] = useState(false);
+  useEffect(() => { setFlipped(false); setAutoPlayed(false); }, [index]);
+  useEffect(() => {
+    if (!autoPlayed && speech.ready) {
+      const t = setTimeout(() => { speech.speak(word.polish); setAutoPlayed(true); }, 450);
+      return () => clearTimeout(t);
+    }
+  }, [index, speech.ready]);
+  return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:20}}>
+      <div onClick={() => setFlipped(f=>!f)} style={{width:"100%",maxWidth:340,height:250,cursor:"pointer",perspective:1000}}>
+        <div style={{width:"100%",height:"100%",position:"relative",transition:"transform 0.55s cubic-bezier(.4,2,.6,1)",transformStyle:"preserve-3d",transform:flipped?"rotateY(180deg)":"rotateY(0deg)"}}>
+          <div style={{position:"absolute",inset:0,backfaceVisibility:"hidden",background:"linear-gradient(135deg,#1a1025,#2d1b2e)",borderRadius:20,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",border:"1px solid rgba(255,255,255,0.1)",padding:"20px",boxShadow:"0 12px 40px rgba(45,27,46,0.4)"}}>
+            <p style={{fontSize:11,color:"#f9a8c0",letterSpacing:3,margin:"0 0 8px",fontWeight:700}}>POLISH</p>
+            <p style={{fontSize:26,fontFamily:"'Playfair Display',serif",color:"#fff",fontWeight:700,textAlign:"center",margin:"0 0 10px",lineHeight:1.3}}>{word.polish}</p>
+            <div style={{background:"rgba(255,255,255,0.07)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:10,padding:"6px 14px",marginBottom:12,textAlign:"center"}}>
+              <p style={{fontSize:10,color:"#f9a8c0",letterSpacing:2,margin:"0 0 2px",fontWeight:700}}>SAY IT LIKE THIS</p>
+              <p style={{fontSize:15,color:"rgba(255,255,255,0.9)",margin:0,fontStyle:"italic"}}>{word.pronunciation}</p>
+            </div>
+            <div onClick={e=>e.stopPropagation()}><SpeakBtn text={word.polish} speech={speech} size="lg" /></div>
+            <p style={{fontSize:11,color:"rgba(255,255,255,0.2)",marginTop:8,fontStyle:"italic"}}>tap to flip</p>
+          </div>
+          <div style={{position:"absolute",inset:0,backfaceVisibility:"hidden",transform:"rotateY(180deg)",background:"linear-gradient(135deg,#f5f0ff,#ede5ff)",borderRadius:20,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",border:"1px solid rgba(180,140,220,0.3)",padding:"20px",boxShadow:"0 12px 40px rgba(100,60,180,0.15)"}}>
+            <p style={{fontSize:11,color:"#8060c0",letterSpacing:3,margin:"0 0 8px",fontWeight:700}}>ENGLISH</p>
+            <p style={{fontSize:20,fontFamily:"'Playfair Display',serif",color:"#2d1b2e",fontWeight:700,textAlign:"center",margin:"0 0 8px",lineHeight:1.3}}>{word.english}</p>
+            <div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 0 10px",background:"rgba(128,96,192,0.1)",border:"1px solid rgba(128,96,192,0.2)",borderRadius:10,padding:"6px 12px"}} onClick={e=>e.stopPropagation()}>
+              <div>
+                <p style={{fontSize:9,color:"#8060c0",letterSpacing:2,margin:"0 0 1px",fontWeight:700}}>SAY IT LIKE THIS</p>
+                <p style={{fontSize:14,color:"#4a3080",fontStyle:"italic",margin:0,fontWeight:600}}>{word.pronunciation}</p>
+              </div>
+              <SpeakBtn text={word.polish} speech={speech} size="sm" />
+            </div>
+            {word.tip && <div style={{background:"rgba(180,140,220,0.18)",borderRadius:10,padding:"8px 12px",width:"100%"}}><p style={{fontSize:11,color:"#5040a0",margin:0,textAlign:"center",lineHeight:1.5}}>💡 {word.tip}</p></div>}
+          </div>
+        </div>
+      </div>
+      <div style={{display:"flex",gap:16,alignItems:"center"}}>
+        <button onClick={onPrev} disabled={index===0} style={{background:index===0?"rgba(255,255,255,0.04)":"#2d1b2e",border:"none",borderRadius:50,width:40,height:40,cursor:index===0?"default":"pointer",color:index===0?"rgba(255,255,255,0.2)":"#fff",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"}}>‹</button>
+        <span style={{fontSize:13,color:"#9080a0",fontFamily:"'Playfair Display',serif"}}>{index+1} / {total}</span>
+        <button onClick={onNext} disabled={index===total-1} style={{background:index===total-1?"rgba(255,255,255,0.04)":"#2d1b2e",border:"none",borderRadius:50,width:40,height:40,cursor:index===total-1?"default":"pointer",color:index===total-1?"rgba(255,255,255,0.2)":"#fff",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"}}>›</button>
+      </div>
+    </div>
+  );
+}
+
+function QuizMode({ words, onClose, speech }) {
+  const shuffled = [...words].sort(()=>Math.random()-0.5).slice(0,Math.min(5,words.length));
+  const [questions] = useState(shuffled.map(w => {
+    const wrongs = words.filter(x=>x.english!==w.english).sort(()=>Math.random()-0.5).slice(0,3);
+    return {...w, options:[...wrongs,w].sort(()=>Math.random()-0.5)};
+  }));
+  const [qIndex,setQIndex]=useState(0); const [selected,setSelected]=useState(null);
+  const [score,setScore]=useState(0); const [done,setDone]=useState(false);
+  const q = questions[qIndex];
+  useEffect(()=>{ if(speech.ready){const t=setTimeout(()=>speech.speak(q.polish),500);return()=>clearTimeout(t);} },[qIndex,speech.ready]);
+  function pick(opt) {
+    if(selected) return; setSelected(opt.english);
+    if(opt.english===q.english) setScore(s=>s+1);
+    setTimeout(()=>{ if(qIndex+1>=questions.length) setDone(true); else{setQIndex(i=>i+1);setSelected(null);} },1000);
+  }
+  if(done) return (
+    <div style={{textAlign:"center",padding:24}}>
+      <div style={{fontSize:52,marginBottom:12}}>{score===questions.length?"🏆":score>=questions.length*0.6?"🌟":"💪"}</div>
+      <h2 style={{fontFamily:"'Playfair Display',serif",color:"#2d1b2e",fontSize:26,margin:"0 0 8px"}}>{score} / {questions.length}</h2>
+      <p style={{color:"#9080a0",marginBottom:24,fontSize:14}}>{score===questions.length?"Perfect! Her family will be so impressed!":score>=questions.length*0.6?"Great job! Keep practising!":"Keep going — you've got time!"}</p>
+      <button onClick={onClose} style={{background:"linear-gradient(135deg,#2d1b2e,#4a1942)",border:"none",borderRadius:50,padding:"12px 32px",color:"#fff",fontFamily:"'Playfair Display',serif",fontSize:15,cursor:"pointer"}}>Back to Lessons</button>
+    </div>
+  );
+  return (
+    <div>
+      <p style={{fontSize:12,color:"#9080a0",textAlign:"center",marginBottom:10}}>Question {qIndex+1} of {questions.length}</p>
+      <div style={{background:"linear-gradient(135deg,#1a1025,#2d1b2e)",borderRadius:16,padding:"20px",marginBottom:16}}>
+        <p style={{fontSize:11,color:"#f9a8c0",letterSpacing:2,margin:"0 0 10px",textAlign:"center"}}>WHAT DOES THIS MEAN?</p>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:14,marginBottom:8}}>
+          <p style={{fontSize:24,fontFamily:"'Playfair Display',serif",color:"#fff",fontWeight:700,margin:0,textAlign:"center"}}>{q.polish}</p>
+          <SpeakBtn text={q.polish} speech={speech} size="md" />
+        </div>
+        <div style={{background:"rgba(255,255,255,0.06)",borderRadius:8,padding:"5px 12px",display:"inline-block"}}>
+          <p style={{fontSize:13,color:"rgba(255,255,255,0.6)",fontStyle:"italic",margin:0}}>"{q.pronunciation}"</p>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+        {q.options.map(opt=>{
+          let bg="#faf8ff",border="1.5px solid #e0d8f0",color="#2d1b2e";
+          if(selected){if(opt.english===q.english){bg="#d4f5e2";border="1.5px solid #5cb878";color="#1a6b30";}else if(opt.english===selected){bg="#fde0e0";border="1.5px solid #e07070";color="#8b1a1a";}}
+          return <button key={opt.english} onClick={()=>pick(opt)} style={{background:bg,border,borderRadius:12,padding:"14px 10px",fontFamily:"'Lato',sans-serif",fontSize:13,color,cursor:"pointer",textAlign:"center",lineHeight:1.4}}>{opt.english}</button>;
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PracticeMode({ words, speech }) {
+  const [idx,setIdx]=useState(0); const [phase,setPhase]=useState("ready");
+  const [transcript,setTranscript]=useState("");
+  const [recogSupported]=useState(()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition));
+  const word=words[idx];
+  function startListen(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+    const r=new SR(); r.lang="pl-PL"; r.interimResults=false; r.maxAlternatives=1;
+    setPhase("listening"); setTranscript("");
+    r.onresult=e=>{setTranscript(e.results[0][0].transcript);setPhase("result");};
+    r.onerror=()=>setPhase("ready"); r.start();
+  }
+  const normalize=s=>s.toLowerCase().replace(/[^a-ząćęłńóśźż\s]/g,"").trim();
+  const match=transcript&&normalize(word.polish)===normalize(transcript);
+  return (
+    <div style={{padding:"0 4px"}}>
+      <p style={{fontSize:11,color:"#9080a0",textAlign:"center",letterSpacing:2,marginBottom:14}}>HEAR & REPEAT</p>
+      <div style={{background:"linear-gradient(135deg,#1a1025,#2d1b2e)",borderRadius:18,padding:"24px 20px",textAlign:"center",marginBottom:18}}>
+        <p style={{fontSize:11,color:"#f9a8c0",letterSpacing:3,margin:"0 0 8px",fontWeight:700}}>PHRASE {idx+1} OF {words.length}</p>
+        <p style={{fontSize:24,fontFamily:"'Playfair Display',serif",color:"#fff",fontWeight:700,margin:"0 0 4px",lineHeight:1.3}}>{word.polish}</p>
+        <p style={{fontSize:13,color:"rgba(255,255,255,0.5)",fontStyle:"italic",margin:"0 0 6px"}}>{word.english}</p>
+        <div style={{background:"rgba(249,168,192,0.1)",border:"1px solid rgba(249,168,192,0.2)",borderRadius:8,padding:"5px 14px",marginBottom:14,display:"inline-block"}}>
+          <p style={{fontSize:10,color:"#f9a8c0",letterSpacing:2,margin:"0 0 1px",fontWeight:700}}>SAY IT LIKE THIS</p>
+          <p style={{fontSize:14,color:"rgba(255,255,255,0.85)",fontStyle:"italic",margin:0}}>{word.pronunciation}</p>
+        </div>
+        <br/>
+        <button onClick={()=>speech.speak(word.polish)} style={{background:"linear-gradient(135deg,#f9a8c0,#e07090)",border:"none",borderRadius:50,padding:"12px 28px",color:"#fff",fontFamily:"'Lato',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:8}}>🔊 Hear it</button>
+      </div>
+      {recogSupported?(
+        <div style={{textAlign:"center"}}>
+          {phase==="ready"&&<button onClick={startListen} style={{background:"rgba(255,255,255,0.07)",border:"1.5px solid rgba(255,255,255,0.15)",borderRadius:50,padding:"12px 28px",color:"#fff",fontFamily:"'Lato',sans-serif",fontSize:14,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:8}}>🎤 Try saying it</button>}
+          {phase==="listening"&&<p style={{color:"#f9a8c0",fontSize:14,fontStyle:"italic"}}>🎤 Listening…</p>}
+          {phase==="result"&&<div>
+            <div style={{background:match?"rgba(92,184,120,0.12)":"rgba(240,120,100,0.1)",border:`1px solid ${match?"#5cb878":"#e07070"}`,borderRadius:12,padding:"14px 16px",marginBottom:12}}>
+              <p style={{color:match?"#5cb878":"#e07070",fontWeight:700,margin:"0 0 4px",fontSize:14}}>{match?"✅ Świetnie! Perfect!":"🔄 Good try! Keep practising"}</p>
+              <p style={{color:"rgba(255,255,255,0.45)",fontSize:12,margin:0}}>You said: "<em>{transcript}</em>"</p>
+            </div>
+            <button onClick={()=>setPhase("ready")} style={{background:"transparent",border:"1px solid rgba(255,255,255,0.15)",borderRadius:50,padding:"8px 20px",color:"rgba(255,255,255,0.55)",fontSize:13,cursor:"pointer"}}>Try again</button>
+          </div>}
+        </div>
+      ):<p style={{textAlign:"center",color:"rgba(255,255,255,0.3)",fontSize:12}}>Mic not available — try Safari on iPhone</p>}
+      <div style={{display:"flex",justifyContent:"center",gap:14,marginTop:20}}>
+        <button onClick={()=>{setIdx(i=>Math.max(0,i-1));setPhase("ready");setTranscript("");}} disabled={idx===0} style={{background:idx===0?"rgba(255,255,255,0.03)":"#2d1b2e",border:"none",borderRadius:50,width:40,height:40,cursor:idx===0?"default":"pointer",color:idx===0?"rgba(255,255,255,0.2)":"#fff",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"}}>‹</button>
+        <span style={{color:"#9080a0",fontSize:13,alignSelf:"center",fontFamily:"'Playfair Display',serif"}}>{idx+1} / {words.length}</span>
+        <button onClick={()=>{setIdx(i=>Math.min(words.length-1,i+1));setPhase("ready");setTranscript("");}} disabled={idx===words.length-1} style={{background:idx===words.length-1?"rgba(255,255,255,0.03)":"#2d1b2e",border:"none",borderRadius:50,width:40,height:40,cursor:idx===words.length-1?"default":"pointer",color:idx===words.length-1?"rgba(255,255,255,0.2)":"#fff",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center"}}>›</button>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const speech = useSpeech();
+  const [activeLesson,setActiveLesson]=useState(null);
+  const [cardIndex,setCardIndex]=useState(0);
+  const [mode,setMode]=useState("cards");
+  const [completed,setCompleted]=useState([]);
+  const [daysLeft,setDaysLeft]=useState(getDaysLeft());
+  const [saveStatus,setSaveStatus]=useState(null);
+  const [storageReady,setStorageReady]=useState(false);
+
+  useEffect(()=>{
+    async function load(){
+      try{
+        const r=await window.storage.get("polish_completed");
+        if(r&&r.value){const s=JSON.parse(r.value);if(Array.isArray(s))setCompleted(s);}
+      }catch(e){}finally{setStorageReady(true);}
+    }
+    load();
+  },[]);
+
+  useEffect(()=>{
+    if(!storageReady) return;
+    async function save(){
+      try{setSaveStatus("saving");await window.storage.set("polish_completed",JSON.stringify(completed));setSaveStatus("saved");setTimeout(()=>setSaveStatus(null),2000);}
+      catch(e){setSaveStatus(null);}
+    }
+    save();
+  },[completed,storageReady]);
+
+  useEffect(()=>{const t=setInterval(()=>setDaysLeft(getDaysLeft()),60000);return()=>clearInterval(t);},[]);
+
+  function openLesson(l){speech.stop();setActiveLesson(l);setCardIndex(0);setMode("cards");}
+  function closeLesson(){speech.stop();setActiveLesson(null);setMode("cards");}
+  function markDone(id){setCompleted(p=>p.includes(id)?p:[...p,id]);}
+
+  const progress=Math.round((completed.length/lessons.length)*100);
+  const daysElapsed=TOTAL_DAYS-daysLeft;
+  const timeProgress=Math.min(100,Math.round((daysElapsed/TOTAL_DAYS)*100));
+  const essentialDone=lessons.filter(l=>l.tag==="ESSENTIAL"&&completed.includes(l.id)).length;
+  const essentialTotal=lessons.filter(l=>l.tag==="ESSENTIAL").length;
+
+  if(!storageReady) return (
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0f0818 0%,#1a1025 50%,#0d1a28 100%)",display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:16}}>
+      <span style={{fontSize:40}}>🇵🇱</span>
+      <p style={{color:"rgba(255,255,255,0.5)",fontSize:14,fontFamily:"'Lato',sans-serif",fontStyle:"italic"}}>Loading your progress…</p>
+    </div>
+  );
+
+  return (
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0f0818 0%,#1a1025 50%,#0d1a28 100%)",fontFamily:"'Lato',sans-serif",paddingBottom:60}}>
+
+      {/* Hero */}
+      <div style={{padding:"env(safe-area-inset-top,40px) 24px 32px",textAlign:"center",borderBottom:"1px solid rgba(255,255,255,0.06)",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",top:-60,left:"50%",transform:"translateX(-50%)",width:300,height:300,borderRadius:"50%",background:"radial-gradient(circle,rgba(249,168,192,0.08) 0%,transparent 70%)"}} />
+        <p style={{color:"#f9a8c0",fontSize:11,letterSpacing:4,margin:"0 0 10px",fontWeight:700}}>🇵🇱 YOUR MISSION</p>
+        <h1 style={{fontFamily:"'Playfair Display',serif",color:"#fff",fontSize:28,margin:"0 0 8px",fontWeight:700,lineHeight:1.2}}>Meet Her Family.<br/><span style={{fontStyle:"italic",color:"#f9a8c0"}}>Speak Their Language.</span></h1>
+        <p style={{color:"rgba(255,255,255,0.45)",fontSize:13,margin:"0 0 24px",maxWidth:280,marginLeft:"auto",marginRight:"auto",lineHeight:1.6}}>You don't need to be fluent. You just need to show you tried.</p>
+        <div style={{display:"inline-flex",alignItems:"center",gap:14,background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:50,padding:"12px 24px",marginBottom:20}}>
+          <span style={{fontSize:22}}>✈️</span>
+          <div style={{textAlign:"left"}}>
+            <p style={{color:"#f9a8c0",fontSize:10,letterSpacing:2,margin:0,fontWeight:700}}>DEPARTURE · MAY 14, 2026</p>
+            <p style={{color:"#fff",fontSize:20,fontFamily:"'Playfair Display',serif",fontWeight:700,margin:0}}>{daysLeft} days to go</p>
+          </div>
+        </div>
+        <div style={{maxWidth:320,margin:"0 auto"}}>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+            <span style={{color:"rgba(255,255,255,0.3)",fontSize:11}}>Today</span>
+            <span style={{color:"rgba(255,255,255,0.3)",fontSize:11}}>May 14 🏠</span>
+          </div>
+          <div style={{height:6,background:"rgba(255,255,255,0.08)",borderRadius:10}}>
+            <div style={{height:"100%",width:`${timeProgress}%`,background:"linear-gradient(90deg,#f9a8c0,#e07090)",borderRadius:10,transition:"width 1s ease"}} />
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div style={{display:"flex",padding:"16px 16px 0",gap:10,maxWidth:480,margin:"0 auto"}}>
+        {[{label:"Lessons done",value:`${completed.length}/${lessons.length}`,icon:"📚"},{label:"Essentials",value:`${essentialDone}/${essentialTotal}`,icon:"⭐"},{label:"Overall",value:`${progress}%`,icon:"🎯"}].map(s=>(
+          <div key={s.label} style={{flex:1,background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:14,padding:"12px 8px",textAlign:"center"}}>
+            <p style={{fontSize:16,margin:"0 0 3px"}}>{s.icon}</p>
+            <p style={{color:"#fff",fontSize:16,fontFamily:"'Playfair Display',serif",fontWeight:700,margin:"0 0 2px"}}>{s.value}</p>
+            <p style={{color:"rgba(255,255,255,0.35)",fontSize:9,margin:0}}>{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Modal */}
+      {activeLesson&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(10,5,20,0.88)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:100,padding:16,backdropFilter:"blur(10px)"}} onClick={e=>{if(e.target===e.currentTarget)closeLesson();}}>
+          <div style={{background:"#fff",borderRadius:24,width:"100%",maxWidth:420,padding:"24px 20px",position:"relative",boxShadow:"0 32px 80px rgba(0,0,0,0.6)",maxHeight:"92vh",overflowY:"auto"}}>
+            <button onClick={closeLesson} style={{position:"absolute",top:14,right:14,background:"#f0eef5",border:"none",borderRadius:50,width:32,height:32,cursor:"pointer",fontSize:18,display:"flex",alignItems:"center",justifyContent:"center",color:"#666"}}>×</button>
+            <div style={{textAlign:"center",marginBottom:16}}>
+              <span style={{fontSize:28}}>{activeLesson.emoji}</span>
+              <h2 style={{fontFamily:"'Playfair Display',serif",color:"#2d1b2e",margin:"6px 0 4px",fontSize:19}}>{activeLesson.title}</h2>
+              <p style={{color:"#9080a0",fontSize:12,margin:"0 0 12px"}}>{activeLesson.description}</p>
+              <div style={{display:"flex",gap:6,justifyContent:"center",flexWrap:"wrap"}}>
+                {[{key:"cards",label:"🃏 Flashcards"},{key:"quiz",label:"❓ Quiz"},{key:"practice",label:"🔊 Practise"}].map(m=>(
+                  <button key={m.key} onClick={()=>{setMode(m.key);setCardIndex(0);speech.stop();}} style={{padding:"6px 14px",borderRadius:50,border:`1.5px solid ${mode===m.key?"#2d1b2e":"#ddd"}`,background:mode===m.key?"#2d1b2e":"#fff",color:mode===m.key?"#fff":"#666",fontSize:11,cursor:"pointer",fontWeight:700,letterSpacing:1,textTransform:"uppercase"}}>{m.label}</button>
+                ))}
+              </div>
+            </div>
+            {mode==="cards"&&<FlashCard word={activeLesson.words[cardIndex]} index={cardIndex} total={activeLesson.words.length} speech={speech} onNext={()=>{if(cardIndex+1>=activeLesson.words.length)markDone(activeLesson.id);setCardIndex(i=>Math.min(i+1,activeLesson.words.length-1));}} onPrev={()=>setCardIndex(i=>Math.max(i-1,0))} />}
+            {mode==="quiz"&&<QuizMode words={activeLesson.words} speech={speech} onClose={()=>{setMode("cards");markDone(activeLesson.id);}} />}
+            {mode==="practice"&&<PracticeMode words={activeLesson.words} speech={speech} />}
+          </div>
+        </div>
+      )}
+
+      {/* Lessons */}
+      <div style={{maxWidth:480,margin:"20px auto 0",padding:"0 14px"}}>
+        <p style={{fontSize:11,color:"rgba(255,255,255,0.3)",letterSpacing:3,textAlign:"center",marginBottom:14}}>20 LESSONS · 6 WEEKS</p>
+        <div style={{display:"flex",flexDirection:"column"}}>
+          {[1,2,3,4,5,6].map(week=>{
+            const wl=lessons.filter(l=>l.week===week);
+            const wLabels=["Foundations","Family & People","Daily Life","Getting Around","Deeper Conversations","Final Push"];
+            const wDone=wl.filter(l=>completed.includes(l.id)).length;
+            return (
+              <div key={week}>
+                <div style={{display:"flex",alignItems:"center",gap:10,margin:"12px 0 8px"}}>
+                  <div style={{flex:1,height:1,background:"rgba(255,255,255,0.08)"}} />
+                  <p style={{color:"rgba(255,255,255,0.35)",fontSize:10,letterSpacing:2,margin:0,whiteSpace:"nowrap"}}>WEEK {week} — {wLabels[week-1].toUpperCase()} · {wDone}/{wl.length}</p>
+                  <div style={{flex:1,height:1,background:"rgba(255,255,255,0.08)"}} />
+                </div>
+                {wl.map(lesson=>{
+                  const done=completed.includes(lesson.id);
+                  const tagStyle=TAG_COLORS[lesson.tag]||{bg:"#888",text:"#fff"};
+                  return (
+                    <button key={lesson.id} onClick={()=>openLesson(lesson)} style={{background:done?"rgba(255,255,255,0.07)":"rgba(255,255,255,0.04)",border:done?`1px solid ${lesson.color}55`:"1px solid rgba(255,255,255,0.08)",borderRadius:16,padding:"14px 16px",cursor:"pointer",marginBottom:8,textAlign:"left",display:"flex",alignItems:"center",gap:14,transition:"all 0.2s",width:"100%"}}>
+                      <span style={{fontSize:22,width:44,height:44,display:"flex",alignItems:"center",justifyContent:"center",background:done?`${lesson.color}33`:"rgba(255,255,255,0.05)",borderRadius:12,flexShrink:0}}>{done?"✅":lesson.emoji}</span>
+                      <div style={{flex:1,minWidth:0}}>
+                        <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:3,flexWrap:"wrap"}}>
+                          <p style={{color:"#fff",fontFamily:"'Playfair Display',serif",fontSize:14,fontWeight:700,margin:0}}>{lesson.title}</p>
+                          <span style={{background:tagStyle.bg,color:tagStyle.text,fontSize:9,padding:"2px 7px",borderRadius:50,fontWeight:700,letterSpacing:1,whiteSpace:"nowrap"}}>{lesson.tag}</span>
+                        </div>
+                        <p style={{color:"rgba(255,255,255,0.4)",fontSize:11,margin:0}}>{lesson.words.length} phrases · {lesson.description}</p>
+                      </div>
+                      <span style={{color:"rgba(255,255,255,0.25)",fontSize:18,flexShrink:0}}>›</span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{marginTop:24,background:"rgba(249,168,192,0.08)",border:"1px solid rgba(249,168,192,0.2)",borderRadius:16,padding:"18px"}}>
+          <p style={{fontSize:11,color:"#f9a8c0",letterSpacing:2,margin:"0 0 8px",fontWeight:700}}>💌 REMEMBER THIS</p>
+          <p style={{color:"rgba(255,255,255,0.65)",fontSize:14,margin:0,lineHeight:1.7,fontStyle:"italic"}}>"Her family doesn't expect you to be fluent. They just want to see that you love her enough to try. Every word you say in Polish tells them: <em style={{color:"#f9a8c0"}}>she matters to me.</em>"</p>
+        </div>
+
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginTop:20,padding:"0 4px"}}>
+          <button onClick={()=>{if(window.confirm("Reset all lesson progress? This cannot be undone."))setCompleted([]);}} style={{background:"transparent",border:"1px solid rgba(255,255,255,0.1)",borderRadius:50,padding:"6px 16px",color:"rgba(255,255,255,0.3)",fontSize:11,cursor:"pointer"}}>↺ Reset progress</button>
+          <div style={{fontSize:11,color:saveStatus==="saved"?"rgba(92,184,120,0.8)":saveStatus==="saving"?"rgba(249,168,192,0.6)":"rgba(255,255,255,0.15)",transition:"color 0.4s"}}>
+            {saveStatus==="saving"?"💾 Saving…":saveStatus==="saved"?"✓ Progress saved":"☁️ Auto-saves"}
+          </div>
+        </div>
+        <p style={{textAlign:"center",color:"rgba(255,255,255,0.2)",fontSize:12,marginTop:16,fontStyle:"italic"}}>Powodzenia! — Good luck! 🇵🇱</p>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
